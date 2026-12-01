@@ -4,7 +4,7 @@ import json, pathlib, html
 from urllib.parse import quote
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs"
-V = "23"                                  # bump to bust the CSS/JS cache
+V = "24"                                  # bump to bust the CSS/JS cache
 BASE = "https://welcometothenextlevel.github.io/iceberg/"
 NOINDEX = True                            # False once live on iceberg-sarl.ch
 
@@ -13,6 +13,7 @@ URG, URG_D = "+41797261111", "079 726 11 11"
 WA = "41797261111"                        # TODO-CONFIRM WhatsApp on this mobile
 MAIL = "info@iceberg-sarl.ch"
 IG = "https://www.instagram.com/iceberg.sarl/"
+AGENT = "agent_7501m8rvnvwge3pagtd5peqa3tr3"   # ElevenLabs text agent (NDL account), prompt = site facts
 MAPS = "https://www.google.com/maps/search/?api=1&query=Chemin+du+Bois-de-Vaux+1%2C+1007+Lausanne"
 
 P = {
@@ -20,6 +21,7 @@ P = {
  "arrow": '<path d="M4 12h15M13 6l6 6-6 6"/>', "close": '<path d="M6 6l12 12M18 6 6 18"/>',
  "left": '<path d="M15 5l-7 7 7 7"/>', "right": '<path d="m9 5 7 7-7 7"/>', "menu": '<path d="M3 7h18M3 12h18M3 17h18"/>',
  "play": '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>', "mail": '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
+ "chat": '<path d="M4 5h16v11H9l-5 4z"/>', "send": '<path d="M5 12h13M12 5l7 7-7 7"/>',
  "ig": '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="currentColor"/>',
 }
 def ic(n): return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">{P[n]}</svg>'
@@ -95,7 +97,7 @@ def page(fn, title, desc, body, cls="", crumb=None):
  <div class="wrap foot-b"><span>© <span data-year>2026</span> Iceberg Sàrl</span><nav>{"".join(f'<a href="{u}">{t}</a>' for u,t in NAV[:5])}<a href="confidentialite.html">Protection des données</a></nav></div>
  {FACETS}
 </footer>
-<div class="bar"><a href="tel:{TEL}">{ic('phone')}Appeler</a><a href="{wa('Bonjour, ')}" target="_blank" rel="noopener">{WAI}WhatsApp</a><a href="{offer}">{ic('mail')}Offre</a></div>
+<div class="bar"><a href="tel:{TEL}">{ic('phone')}Appeler</a><a href="{wa('Bonjour, ')}" target="_blank" rel="noopener">{WAI}WhatsApp</a><button type="button" class="ai-open">{ic('chat')}Question</button><a href="{offer}">{ic('mail')}Offre</a></div>
 <div class="wa" id="wa">
  <div class="wa-box" role="dialog" aria-label="Écrire à Iceberg sur WhatsApp" inert>
   <div class="wa-h"><b>Iceberg Sàrl</b><span>Réponse par un technicien</span><button aria-label="Fermer">{ic('close')}</button></div>
@@ -107,9 +109,19 @@ def page(fn, title, desc, body, cls="", crumb=None):
    <a target="_blank" rel="noopener" href="{wa('Bonjour, ')}">Autre demande</a>
   </div>
  </div>
+ <button type="button" class="ai-open ai-fab" aria-controls="ai" aria-expanded="false">{ic('chat')}Une question ?</button>
  <button class="wa-fab" aria-label="Contacter Iceberg sur WhatsApp" aria-expanded="false">{WAI}</button>
 </div>
-<script src="assets/vendor/gsap.min.js" defer></script><script src="assets/vendor/ScrollTrigger.min.js" defer></script><script src="assets/site.js?v={V}" defer></script>
+<section class="ai" id="ai" role="dialog" aria-label="Assistant Iceberg" data-agent="{AGENT}" data-offer="{offer}" inert>
+ <div class="ai-h"><b>Une question ?</b><span>Assistant automatique, à partir des informations de ce site</span><button type="button" class="ai-x" aria-label="Fermer">{ic('close')}</button></div>
+ <div class="ai-log" aria-live="polite">
+  <p class="ai-m ai-a">Bonjour. Je réponds aux questions générales sur nos prestations, nos horaires et le déroulement d’un projet. Pour un prix, une offre est établie après étude du lieu.</p>
+  <div class="ai-sg"><button type="button">Réalisez-vous des caves à vin ?</button><button type="button">Ma climatisation est en panne</button><button type="button">Quels sont vos horaires ?</button><button type="button">Comment obtenir une offre ?</button></div>
+ </div>
+ <form class="ai-f" autocomplete="off"><label class="sr" for="ai-q">Votre question</label><textarea id="ai-q" rows="1" maxlength="500" placeholder="Votre question" enterkeyhint="send"></textarea><button type="submit" aria-label="Envoyer">{ic('send')}</button></form>
+ <p class="ai-u">Urgence 24h/24 : <a href="tel:{URG}">{URG_D}</a></p>
+</section>
+<script src="assets/vendor/gsap.min.js" defer></script><script src="assets/vendor/ScrollTrigger.min.js" defer></script><script src="assets/site.js?v={V}" defer></script><script src="assets/ai.js?v={V}" defer></script>
 </body></html>'''
     (OUT/fn).write_text(doc, encoding="utf-8")
 
